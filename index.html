@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单位换算器</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0d1117;color:#e6edf3;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:30px;width:100%;max-width:420px}
+h1{font-size:1.5em;margin-bottom:20px;color:#58a6ff;text-align:center}
+label{display:block;margin:10px 0 4px;color:#8b949e;font-size:0.85em}
+input,select{width:100%;padding:10px 12px;background:#21262d;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:1em;outline:none}
+input:focus,select:focus{border-color:#58a6ff}
+select{appearance:none}
+.result{margin-top:16px;padding:14px;background:#1c2333;border-radius:8px;text-align:center;font-size:1.3em;color:#58a6ff;font-weight:bold}
+table{width:100%;margin-top:8px;border-collapse:collapse;font-size:0.85em}
+td{padding:4px 8px;border-bottom:1px solid #21262d;color:#8b949e}
+td:last-child{text-align:right;color:#e6edf3}
+</style></head><body>
+<div class="card">
+<h1>📐 单位换算器</h1>
+<label>类别</label>
+<select id="category" onchange="updateUnits()"><option value="length">长度</option><option value="weight">重量</option><option value="temp">温度</option><option value="data">数据</option></select>
+<label>值</label>
+<input type="number" id="value" value="1" oninput="convert()">
+<label>从</label>
+<select id="from" onchange="convert()"></select>
+<label>到</label>
+<select id="to" onchange="convert()"></select>
+<div class="result" id="result">1 = 1</div>
+<table id="table"></table></div>
+<script>
+const units={length:{m:1,km:0.001,cm:100,mm:1000,mi:0.000621371,ft:3.28084,in:39.3701,nm:0.000539957},
+weight:{kg:1,g:1000,mg:1e6,lb:2.20462,oz:35.274,t:0.001},
+data:{B:1,KB:1/1024,MB:1/1048576,GB:1/1073741824,TB:1/1099511627776},
+temp:{C:["C","F","K",null]}};
+const unitLabels={length:["米","公里","厘米","毫米","英里","英尺","英寸","海里"],weight:["千克","克","毫克","磅","盎司","吨"],data:["B","KB","MB","GB","TB"],temp:["°C","°F","K"]};
+const cats={length:["m","km","cm","mm","mi","ft","in","nm"],weight:["kg","g","mg","lb","oz","t"],data:["B","KB","MB","GB","TB"],temp:["C","F","K"]};
+function updateUnits(){const c=document.getElementById("category").value;const u=cats[c];const sel1=document.getElementById("from"),sel2=document.getElementById("to");sel1.innerHTML=sel2.innerHTML=u.map(x=>'<option value="'+x+'">'+x+'</option>').join("");sel2.value=u[1];convert()}
+function convert(){const c=document.getElementById("category").value;const v=parseFloat(document.getElementById("value").value)||0;const f=document.getElementById("from").value;const t=document.getElementById("to").value;let r;if(c==="temp"){let base;if(f==="C")base=v;else if(f==="F")base=(v-32)*5/9;else base=v-273.15;if(t==="C")r=base;else if(t==="F")r=base*9/5+32;else r=base+273.15}else{const u=units[c];const base=v/u[f];r=base*u[t]}document.getElementById("result").textContent=v+" "+f+" = "+r.toFixed(4)+" "+t;const tbl=document.getElementById("table");const u=units[c];const base=u? v/u[f]:0;const keys=Object.keys(u||{});tbl.innerHTML=keys.slice(0,10).map(k=>{const val=base?base*u[k]:0;return"<tr><td>"+k+"</td><td>"+val.toFixed(6)+"</td></tr>"}).join("")}
+updateUnits()
+</script></body></html>
